@@ -16,7 +16,12 @@ async function main(): Promise<void> {
 
   const client = new Client({
     connectionString: config.DATABASE_URL,
-    ssl: config.DATABASE_SSL ? { rejectUnauthorized: true } : undefined,
+    ssl: config.DATABASE_SSL
+      ? {
+          rejectUnauthorized: true,
+          ...(config.DATABASE_SSL_CA ? { ca: readFileSync(config.DATABASE_SSL_CA, 'utf8') } : {}),
+        }
+      : undefined,
   });
   await client.connect();
   try {

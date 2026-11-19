@@ -27,9 +27,19 @@ export class HealthController {
     response.setHeader('cache-control', 'no-store');
     try {
       await sql`select 1`.execute(this.db);
-      const migrations = await sql<{
-        count: string;
-      }>`select count(*)::text as count from schema_migrations`.execute(this.db);
+      const history = await sql<{ local: string | null; remote: string | null }>`
+        select to_regclass('public.schema_migrations')::text as local,
+               to_regclass('supabase_migrations.schema_migrations')::text as remote
+      `.execute(this.db);
+      // Local/self-hosted databases use the app runner's schema_migrations table;
+      // Supabase CLI deployments record history in supabase_migrations instead.
+      const migrations = history.rows[0]?.remote
+        ? await sql<{ count: string }>`
+            select count(*)::text as count from supabase_migrations.schema_migrations
+          `.execute(this.db)
+        : await sql<{ count: string }>`
+            select count(*)::text as count from schema_migrations
+          `.execute(this.db);
       const applied = Number(migrations.rows[0]?.count ?? 0);
       if (!Number.isFinite(applied) || applied < 1) throw new Error('schema not migrated');
       return { status: 'ready', database: 'ok', migrations: applied };

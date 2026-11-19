@@ -6,25 +6,26 @@ Last verified: 19 November 2026 (local Windows machine, Node 24, pnpm 10, Docker
 
 ## Verified checks
 
-| Check                                      | Command                                    | Result                                                           |
-| ------------------------------------------ | ------------------------------------------ | ---------------------------------------------------------------- |
-| Install                                    | `pnpm install`                             | pass                                                             |
-| Typecheck (all workspaces)                 | `pnpm typecheck`                           | pass — 9/9 tasks                                                 |
-| Lint                                       | `pnpm lint`                                | pass — 0 errors                                                  |
-| Formatting                                 | `pnpm format:check`                        | pass                                                             |
-| Build (API + packages + both web consoles) | `pnpm build`                               | pass — 6/6 tasks                                                 |
-| Unit tests                                 | `pnpm test`                                | pass — **91 tests**: money 9, contracts 15, i18n 6, API 61       |
-| Migrations + SAMPLE seed                   | `pnpm db:migrate`, `pnpm db:seed`          | migrations `0001`–`0004` applied to real PostGIS container       |
-| HTTP + worker integration suite            | `pnpm test:integration`                    | pass — **15/15** against compiled server + seeded DB             |
-| S3 upload/sign/delete smoke                | local S3Mock + `ObjectStorageService`      | pass — signed GET returned HTTP 200, exact object bytes          |
-| Worker health + metrics                    | compiled `dist/src/worker/main.js`         | pass — `/health/live` 200, authenticated `/metrics` 200          |
-| Route authorization audit                  | `pnpm --filter @buraidah/api check:routes` | 96 routes inspected, 0 failures                                  |
-| OpenAPI freshness                          | `pnpm openapi:check`                       | pass — 84 paths                                                  |
-| Production Compose topology                | `docker compose ... config`                | pass — API, worker, admin, staff, Caddy parsed                   |
-| Container images                           | `docker build` for API/admin/staff         | pass — 3 Linux images built; API image rebuilt after worker work |
-| Worker container runtime                   | `docker run ... dist/src/worker/main.js`   | pass — read-only container `/health/live` returned 200           |
-| Admin image runtime + headers              | `docker run` + `curl -I`                   | pass — 200, CSP/HSTS/nosniff/frame/referrer headers present      |     | API production refusal | `docker run` with production env | pass — refuses incomplete production dependencies |
-| Flutter analyze/build                      | `flutter analyze`                          | **not run — Flutter SDK absent**                                 |
+| Check                                      | Command                                    | Result                                                            |
+| ------------------------------------------ | ------------------------------------------ | ----------------------------------------------------------------- |
+| Install                                    | `pnpm install`                             | pass                                                              |
+| Typecheck (all workspaces)                 | `pnpm typecheck`                           | pass — 9/9 tasks                                                  |
+| Lint                                       | `pnpm lint`                                | pass — 0 errors                                                   |
+| Formatting                                 | `pnpm format:check`                        | pass                                                              |
+| Build (API + packages + both web consoles) | `pnpm build`                               | pass — 6/6 tasks                                                  |
+| Unit tests                                 | `pnpm test`                                | pass — **91 tests**: money 9, contracts 15, i18n 6, API 61        |
+| Migrations + SAMPLE seed                   | `pnpm db:migrate`, `pnpm db:seed`          | migrations `0001`–`0004` applied to real PostGIS container        |
+| Supabase schema + remote API smoke         | `supabase db push`, `pnpm db:seed`, HTTP   | pass — 5 migrations, 57 tables/57 RLS, OTP session, profile reads |
+| HTTP + worker integration suite            | `pnpm test:integration`                    | pass — **15/15** against compiled server + seeded DB              |
+| S3 upload/sign/delete smoke                | local S3Mock + `ObjectStorageService`      | pass — signed GET returned HTTP 200, exact object bytes           |
+| Worker health + metrics                    | compiled `dist/src/worker/main.js`         | pass — `/health/live` 200, authenticated `/metrics` 200           |
+| Route authorization audit                  | `pnpm --filter @buraidah/api check:routes` | 96 routes inspected, 0 failures                                   |
+| OpenAPI freshness                          | `pnpm openapi:check`                       | pass — 84 paths                                                   |
+| Production Compose topology                | `docker compose ... config`                | pass — API, worker, admin, staff, Caddy parsed                    |
+| Container images                           | `docker build` for API/admin/staff         | pass — 3 Linux images built; API image rebuilt after worker work  |
+| Worker container runtime                   | `docker run ... dist/src/worker/main.js`   | pass — read-only container `/health/live` returned 200            |
+| Admin image runtime + headers              | `docker run` + `curl -I`                   | pass — 200, CSP/HSTS/nosniff/frame/referrer headers present       |     | API production refusal | `docker run` with production env | pass — refuses incomplete production dependencies |
+| Flutter analyze/build                      | `flutter analyze`                          | **not run — Flutter SDK absent**                                  |
 
 The integration suite is the strongest evidence. It exercises the compiled NestJS app over HTTP and covers: OTP login, catalog, address + PostGIS zone coverage, price hash, availability + hold, booking with idempotent replay and stale-price rejection, demo capture, receipt, forged webhook rejection (401), customer denied admin routes (403), step-up refund with self-approval blocked (409) then second approver success (200), and audit entries. It also runs the outbox worker against real PostgreSQL to verify one-time notification insertion/delivery, exponential retry with a recorded error, and dead-lettering after the final attempt.
 
@@ -63,6 +64,14 @@ The integration suite is the strongest evidence. It exercises the compiled NestJ
 - **Web headers and output.** Both Next.js consoles set CSP, HSTS in production, `nosniff`, `DENY` framing, referrer and permissions policies, and disable `X-Powered-By`. Standalone output is opt-in for containers so Windows local builds keep working.
 - **Deployment artifacts.** Non-root multi-stage Dockerfiles for API/admin/staff, a production Compose topology with read-only API filesystem and dropped capabilities, Caddy automatic HTTPS, `.env.production.example`, `.dockerignore`, and CI image builds.
 - **Runbook.** [docs/OPERATIONS.md](./OPERATIONS.md) documents prerequisites, deployment, migrations, health checks, backups, monitoring, rotation, incident response, and the external go-live blockers.
+
+### Supabase deployment (19 November 2026)
+
+- Project `rxlpjvrprbbpmopngpbb` (`RADD`) is linked; all five Supabase CLI migrations are applied. The remote database has 57 public tables, all 57 with RLS enabled; `anon` and `authenticated` have no table or sequence privileges. The publishable key is therefore denied by the Data API, while the server-only secret key can reach it.
+- The API connects through the session pooler with verified TLS using the public Supabase CA committed at `db/certs/supabase-prod-ca-2021.crt`. The database password is only in the git-ignored `.env`.
+- `/api/v1/health/ready` returns `200` against Supabase with five applied migrations. Readiness accepts either the local `schema_migrations` table or the Supabase CLI's `supabase_migrations.schema_migrations` history.
+- The SAMPLE seed was loaded into this empty Supabase project for verification. Catalog, zones, OTP request/verify, `/me` and an authenticated empty booking list were exercised over HTTP; the local integration suite still passes 15/15. Do not treat the SAMPLE data as production data.
+- The application still connects as the privileged `postgres` role; a dedicated least-privilege API role, managed object storage and the real SMS/payment adapters remain production work.
 
 ### Interface system (2026 refresh)
 
