@@ -1,0 +1,28 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    environment:
+      POSTGRES_DB: buraidah
+      POSTGRES_USER: buraidah
+      POSTGRES_PASSWORD: buraidah_local_only
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U buraidah -d buraidah']
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Local S3-compatible storage for exercising the photo upload path.
+  # Production uses a managed private bucket; S3Mock is development/test only.
+  s3mock:
+    image: adobe/s3mock:latest
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: buraidah-local
+    ports:
+      - '9000:9090'
+
+volumes:
+  pgdata:

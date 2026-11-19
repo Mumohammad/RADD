@@ -1,0 +1,7 @@
+node_modules
+dist
+.next
+coverage
+pnpm-lock.yaml
+mobile/customer_app
+docs/requirements.md

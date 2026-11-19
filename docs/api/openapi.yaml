@@ -1,0 +1,1091 @@
+openapi: 3.0.0
+paths:
+  /api/v1/health/live:
+    get:
+      operationId: HealthController_live
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - health
+  /api/v1/health/ready:
+    get:
+      operationId: HealthController_ready
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - health
+  /api/v1/metrics:
+    get:
+      operationId: HealthController_metrics
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - health
+  /api/v1/auth/otp/request:
+    post:
+      operationId: AuthController_requestOtp
+      parameters: []
+      responses:
+        '202':
+          description: ''
+      summary: Send a one-time code to a Saudi mobile number
+      tags:
+        - auth
+  /api/v1/auth/otp/verify:
+    post:
+      operationId: AuthController_verifyOtp
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      summary: Verify a one-time code and start a device-bound session
+      tags:
+        - auth
+  /api/v1/auth/refresh:
+    post:
+      operationId: AuthController_refresh
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - auth
+  /api/v1/auth/admin/login:
+    post:
+      operationId: AuthController_adminLogin
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      summary: Password + TOTP sign-in for administrator roles
+      tags:
+        - auth
+  /api/v1/auth/logout:
+    post:
+      operationId: AuthController_logout
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - auth
+  /api/v1/auth/step-up:
+    post:
+      operationId: AuthController_stepUp
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - auth
+  /api/v1/me:
+    get:
+      operationId: AuthController_me
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - auth
+    patch:
+      operationId: AuthController_updateMe
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - auth
+  /api/v1/me/consents:
+    get:
+      operationId: AuthController_consents
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - auth
+  /api/v1/me/deletion-request:
+    post:
+      operationId: AuthController_requestDeletion
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - auth
+  /api/v1/catalog/categories:
+    get:
+      operationId: CatalogController_categories
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - catalog
+  /api/v1/zones:
+    get:
+      operationId: CatalogController_zones
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - catalog
+  /api/v1/catalog/services:
+    get:
+      operationId: CatalogController_services
+      parameters:
+        - name: zoneId
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - catalog
+  /api/v1/catalog/services/{slug}:
+    get:
+      operationId: CatalogController_service
+      parameters:
+        - name: slug
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - catalog
+  /api/v1/admin/catalog/services:
+    get:
+      operationId: CatalogController_adminServices
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - catalog
+    post:
+      operationId: CatalogController_createService
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - catalog
+  /api/v1/admin/catalog/services/{id}:
+    patch:
+      operationId: CatalogController_updateService
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - catalog
+  /api/v1/admin/catalog/services/{id}/status:
+    post:
+      operationId: CatalogController_setStatus
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - catalog
+  /api/v1/admin/catalog/services/{id}/options:
+    post:
+      operationId: CatalogController_addOption
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - catalog
+  /api/v1/admin/catalog/services/{id}/zones:
+    post:
+      operationId: CatalogController_linkZone
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - catalog
+  /api/v1/admin/zones:
+    get:
+      operationId: CatalogController_adminZones
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - catalog
+    post:
+      operationId: CatalogController_upsertZone
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - catalog
+  /api/v1/pricing/preview:
+    post:
+      operationId: PricingController_preview
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - pricing
+  /api/v1/me/addresses:
+    get:
+      operationId: AddressesController_list
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - addresses
+    post:
+      operationId: AddressesController_create
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - addresses
+  /api/v1/me/addresses/validate:
+    post:
+      operationId: AddressesController_validate
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - addresses
+  /api/v1/me/addresses/{id}:
+    patch:
+      operationId: AddressesController_update
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - addresses
+    delete:
+      operationId: AddressesController_remove
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - addresses
+  /api/v1/availability:
+    get:
+      operationId: AvailabilityController_slots
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - availability
+  /api/v1/slot-holds:
+    post:
+      operationId: AvailabilityController_hold
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - availability
+  /api/v1/app/config:
+    get:
+      operationId: BookingsController_appConfig
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - bookings
+  /api/v1/consent/documents:
+    get:
+      operationId: BookingsController_consentDocuments
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - bookings
+  /api/v1/consents:
+    post:
+      operationId: BookingsController_acceptConsent
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - bookings
+  /api/v1/bookings:
+    post:
+      operationId: BookingsController_create
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - bookings
+    get:
+      operationId: BookingsController_list
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - bookings
+  /api/v1/bookings/{id}:
+    get:
+      operationId: BookingsController_detail
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - bookings
+  /api/v1/bookings/{id}/cancellation-preview:
+    get:
+      operationId: BookingsController_cancellationPreview
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - bookings
+  /api/v1/bookings/{id}/cancel:
+    post:
+      operationId: BookingsController_cancel
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - bookings
+  /api/v1/bookings/{id}/reschedule:
+    post:
+      operationId: BookingsController_reschedule
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - bookings
+  /api/v1/admin/quotes:
+    post:
+      operationId: QuotesController_create
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - quotes
+  /api/v1/admin/quotes/{id}/send:
+    post:
+      operationId: QuotesController_send
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - quotes
+  /api/v1/bookings/{id}/quotes:
+    get:
+      operationId: QuotesController_list
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - quotes
+  /api/v1/quotes/{id}/respond:
+    post:
+      operationId: QuotesController_respond
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - quotes
+  /api/v1/bookings/{id}/payment-intent:
+    post:
+      operationId: PaymentsController_createIntent
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - payments
+  /api/v1/bookings/{id}/receipt:
+    get:
+      operationId: PaymentsController_receipt
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - payments
+  /api/v1/webhooks/payments/{provider}:
+    post:
+      operationId: PaymentsController_webhook
+      parameters:
+        - name: provider
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - payments
+  /api/v1/demo/checkout/{intentId}/complete:
+    post:
+      operationId: PaymentsController_demoComplete
+      parameters:
+        - name: intentId
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - payments
+  /api/v1/admin/payments:
+    get:
+      operationId: PaymentsController_overview
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - payments
+  /api/v1/admin/refunds:
+    get:
+      operationId: PaymentsController_refunds
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - payments
+    post:
+      operationId: PaymentsController_requestRefund
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - payments
+  /api/v1/admin/refunds/{id}/approve:
+    post:
+      operationId: PaymentsController_approveRefund
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - payments
+  /api/v1/admin/payments/reconcile:
+    post:
+      operationId: PaymentsController_reconcile
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - payments
+  /api/v1/admin/bookings/{id}/complimentary:
+    post:
+      operationId: PaymentsController_complimentary
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - payments
+  /api/v1/admin/finance/export:
+    get:
+      operationId: PaymentsController_exportCsv
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - payments
+  /api/v1/admin/overview:
+    get:
+      operationId: AdminController_overview
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/metrics:
+    get:
+      operationId: AdminController_metrics
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/bookings:
+    get:
+      operationId: AdminController_bookings
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/bookings/{id}:
+    get:
+      operationId: AdminController_booking
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/bookings/{id}/assign:
+    post:
+      operationId: AdminController_assign
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/bookings/{id}/unassign:
+    post:
+      operationId: AdminController_unassign
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/bookings/{id}/transition:
+    post:
+      operationId: AdminController_transition
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/bookings/{id}/cancel:
+    post:
+      operationId: AdminController_cancel
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/bookings/{id}/reschedule:
+    post:
+      operationId: AdminController_reschedule
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/dispatch/queues:
+    get:
+      operationId: AdminController_queues
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/dispatch/suggestions:
+    get:
+      operationId: AdminController_suggestions
+      parameters:
+        - name: bookingId
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/crews:
+    get:
+      operationId: AdminController_crews
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+    post:
+      operationId: AdminController_createCrew
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/crews/{id}/availability:
+    post:
+      operationId: AdminController_availability
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/staff:
+    get:
+      operationId: AdminController_staff
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/audit-logs:
+    get:
+      operationId: AdminController_audit
+      parameters:
+        - name: limit
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/settings:
+    get:
+      operationId: AdminController_settings
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+    patch:
+      operationId: AdminController_updateSetting
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/feature-flags:
+    patch:
+      operationId: AdminController_updateFlag
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/reviews:
+    get:
+      operationId: AdminController_reviews
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/admin/reviews/{id}/moderate:
+    post:
+      operationId: AdminController_moderate
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - admin
+  /api/v1/staff/jobs:
+    get:
+      operationId: StaffController_jobs
+      parameters:
+        - name: scope
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - staff
+  /api/v1/staff/jobs/{id}:
+    get:
+      operationId: StaffController_detail
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - staff
+  /api/v1/staff/jobs/{id}/transitions:
+    post:
+      operationId: StaffController_transition
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - staff
+  /api/v1/staff/jobs/{id}/checklist/{key}:
+    post:
+      operationId: StaffController_checklist
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+        - name: key
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - staff
+  /api/v1/staff/jobs/{id}/photos:
+    post:
+      operationId: StaffController_photo
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - staff
+  /api/v1/staff/jobs/{id}/events:
+    post:
+      operationId: StaffController_event
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - staff
+  /api/v1/staff/jobs/{id}/customer-call:
+    get:
+      operationId: StaffController_call
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - staff
+  /api/v1/staff/job-window-settings:
+    get:
+      operationId: StaffController_windowSettings
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - staff
+  /api/v1/support/tickets:
+    post:
+      operationId: SupportController_create
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - support
+    get:
+      operationId: SupportController_listOwn
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - support
+  /api/v1/support/tickets/{id}/messages:
+    get:
+      operationId: SupportController_messages
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - support
+    post:
+      operationId: SupportController_message
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - support
+  /api/v1/admin/support/tickets:
+    get:
+      operationId: SupportController_adminList
+      parameters:
+        - name: status
+          required: true
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - support
+  /api/v1/admin/support/tickets/{id}/messages:
+    post:
+      operationId: SupportController_adminMessage
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '201':
+          description: ''
+      tags:
+        - support
+  /api/v1/admin/support/tickets/{id}/status:
+    patch:
+      operationId: SupportController_close
+      parameters:
+        - name: id
+          required: true
+          in: path
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ''
+      tags:
+        - support
+  /api/v1/reviews:
+    post:
+      operationId: SupportController_review
+      parameters: []
+      responses:
+        '201':
+          description: ''
+      tags:
+        - support
+  /api/v1/me/notification-preferences:
+    get:
+      operationId: SupportController_prefs
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - support
+    patch:
+      operationId: SupportController_updatePrefs
+      parameters: []
+      responses:
+        '200':
+          description: ''
+      tags:
+        - support
+info:
+  title: Buraidah Home Services API
+  description: Company-owned home-services API. Arabic-first, SAR in integer halalas, Asia/Riyadh.
+  version: 1.0.0
+  contact: {}
+tags: []
+servers: []
+components:
+  securitySchemes:
+    bearer:
+      scheme: bearer
+      bearerFormat: JWT
+      type: http
+  schemas: {}

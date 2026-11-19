@@ -1,0 +1,87 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: buraidah
+          POSTGRES_USER: buraidah
+          POSTGRES_PASSWORD: buraidah_ci_only
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U buraidah -d buraidah"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: postgres://buraidah:buraidah_ci_only@localhost:5432/buraidah
+      DATABASE_SSL: 'false'
+      JWT_ACCESS_SECRET: ci-only-secret-not-for-production
+      DEMO_WEBHOOK_SECRET: ci-only-demo-webhook-secret
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter @buraidah/api db:migrate
+      - run: pnpm --filter @buraidah/api db:seed
+      - run: pnpm test:integration
+      - run: pnpm build
+      - name: Secret scan (tracked files only)
+        run: |
+          if git grep -nEI '(sk_live_|pk_live_|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC )?PRIVATE KEY-----)' -- . ':!pnpm-lock.yaml'; then
+            echo 'Potential secret committed'; exit 1
+          fi
+      - name: Route permission metadata check
+        run: pnpm --filter @buraidah/api check:routes
+
+  containers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build API image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: false
+          tags: buraidah-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Build admin image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/admin/Dockerfile
+          push: false
+          tags: buraidah-admin:ci
+          build-args: |
+            NEXT_PUBLIC_API_BASE=https://api.example.sa/api/v1
+          cache-from: type=gha
+      - name: Build staff image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/staff-web/Dockerfile
+          push: false
+          tags: buraidah-staff:ci
+          build-args: |
+            NEXT_PUBLIC_API_BASE=https://api.example.sa/api/v1
+          cache-from: type=gha

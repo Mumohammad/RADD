@@ -1,0 +1,162 @@
+You are a senior product engineer and solution architect.
+
+Build a production-minded MVP for a Saudi company-owned home-services business operating only in Buraidah, Saudi Arabia.
+
+BUSINESS MODEL
+- The company provides all services using its own staff and vehicles.
+- This is not an open marketplace.
+- No public provider registration, bidding, subscriptions, or provider payouts.
+- MVP services homeoffice cleaning and AC cleaning.
+- Furniture moving, packing, dismantling, assembly, and post-construction cleaning are Phase 2.
+- Coverage is limited to configurable zones within Buraidah.
+- Arabic is the default language with correct RTL. English localization must be prepared but not mandatory at launch.
+- Currency is SAR. Store all monetary values as integer halalas. Never use floating-point arithmetic for money.
+- Time zone is AsiaRiyadh. Store timestamps in UTC and display them locally.
+- Do not invent Saudi legal, tax, licensing, or payment rules. Mark all compliance items as requiring confirmation from the company’s accountant and qualified local advisers.
+
+TECH STACK
+- Customer mobile app Flutter for Android and iOS.
+- Staff experience responsive web application first; Flutter staff app is Phase 4.
+- Backend NestJS + TypeScript REST API with OpenAPI documentation.
+- Database PostgreSQL with PostGIS.
+- Admin dashboard Next.js + TypeScript.
+- Use migrations, seed data, automated tests, linting, formatting, typed contracts, and environment-based configuration.
+- Use a modular monolith, not microservices.
+- Use managed object storage for images.
+- Use Firebase Cloud Messaging behind a notification-service abstraction.
+- Use a Saudi payment provider through a provider adapter and sandbox mode.
+- Use provider-hosted checkouttokenization. Never store card numbers, CVV, or raw payment credentials.
+- Use signed webhooks, idempotency keys, and reconciliation.
+
+ROLES
+- Customer own profile, addresses, bookings, payments, reviews, support requests.
+- Staff assigned jobs only and minimum required customer information.
+- Dispatcher bookings, quotes, schedules, crews, zones.
+- Finance payments, refunds, invoices, reconciliation.
+- Administrator catalog, configuration, roles, audit logs.
+- Enforce authorization server-side for every protected endpoint.
+- Record sensitive administrative actions in an append-only audit log.
+
+SERVICES AND PRICING
+- Use configurable catalog data, not hard-coded prices.
+- Support fixed price, per-unit price, quantity-based price, and quote-required pricing.
+- Each service must support Arabic namedescription, optional English fields, active status, add-ons, duration estimate, preparation instructions, cancellation settings, zones, work-hour restrictions, staff skills, and equipment requirements.
+- Never silently add work or charges.
+- Any extra work requires a documented quote and explicit customer approval before charging.
+
+BOOKING LIFECYCLE
+Implement validated transitions
+draft - quote_requested or awaiting_payment - confirmed - assigned - en_route - arrived - in_progress - completed.
+
+Terminal or exception states
+cancelled_by_customer, cancelled_by_company, payment_failed, quote_declined, issue_reported, refund_pending, refunded.
+
+- Define who can perform each transition.
+- Store actor, timestamp, previous state, new state, and reason.
+- Prevent duplicate bookings and duplicate payments caused by retries.
+- Support rescheduling and cancellation according to configurable policies.
+- Do not assign a crew unless payment is confirmed or approved payment terms exist.
+
+PAYMENTS, BILLING AND TAX
+- Implement payment intent creation, payment status, signed webhook verification, refunds, idempotency, and reconciliation.
+- Never treat a client-side success screen as proof of payment.
+- Maintain a ledger of payment attempts, captured payments, refunds, and provider references.
+- Generate a customer receiptinvoice record linked to booking and payment.
+- Do not claim ZATCA compliance until validated with a compliant invoicing solution and the company’s accountant.
+- Separate commercial receipt display from tax invoice generation.
+- Show itemized service, add-ons, tax, discounts, total, and payment method before confirmation.
+- Make refunds and finance adjustments permission-controlled and auditable.
+
+DATABASE
+Design normalized tables and migrations for
+users, customer_profiles, addresses, staff_profiles, roles, permissions,
+service_categories, services, service_options, service_zones, price_rules,
+bookings, booking_items, booking_addresses, quotes, quote_items,
+crews, vehicles, staff_assignments, availability_slots, job_checklists,
+job_photos, payment_attempts, payment_events, refunds, invoices,
+promotions, reviews, support_tickets, notification_preferences,
+notifications, consent_records, audit_logs, system_settings.
+
+Use UUID primary keys, created_atupdated_at, foreign keys, indexes, unique constraints, soft deletion only where justified, and database transactions for financial and booking operations.
+
+PRIVACY AND SECURITY
+- Collect only data required to book and perform the service.
+- Provide Arabic privacy notice, terms, cancellationrefund policy, service descriptions, support contact, and consent records before booking.
+- Provide accountdata deletion request workflow and documented retentiondeletion policy.
+- Use TLS, secure secret storage, least privilege, rate limiting, input validation, secure uploads, and appropriate malwarecontent checks.
+- Do not log passwords, access tokens, payment secrets, or unnecessary personal data.
+- Do not send customer personal data to AI services.
+- Document data flows, cloud locations, processors, backups, access controls, and incident response.
+- Build controls to support PDPL review, but require qualified local legal review before launch.
+
+ADMIN DASHBOARD
+Build Arabic-first responsive screens for
+1. Secure login.
+2. Operations overview.
+3. Booking list with search, filters, calendar, and status history.
+4. Booking details, quote approval, assignment, rescheduling, cancellation.
+5. Crews, staff, vehicles, working hours, availability.
+6. Service catalog, add-ons, zones, pricing.
+7. Payments, refunds, invoices, reconciliation.
+8. Reviews, support tickets, promotions, settings.
+9. Rolepermission management and audit logs.
+Use confirmation dialogs for destructive or financial actions.
+
+CUSTOMER APP SCREENS
+1. Arabic onboarding, sign-in, account creation.
+2. Homeservice categories.
+3. Service detail with inclusionsexclusions.
+4. Guided booking form.
+5. Address selection and map pin with manual fallback.
+6. Photo upload with validation and progress.
+7. Server-provided availability scheduling.
+8. Quote review and acceptance where applicable.
+9. Itemized checkout and payment-provider handoff.
+10. Booking confirmation, status timeline, notifications.
+11. Booking history, cancellationrescheduling, reviews, support.
+12. Privacy notice, terms, cancellation policy, account deletion request.
+
+Provide loading, empty, error, offline, permission-denied, and retry states. Ensure RTL correctness, accessibility, contrast, and large touch targets.
+
+STAFF EXPERIENCE
+- Secure staff login.
+- Today and upcoming assigned jobs.
+- Job details, routemap handoff, customer call, status update.
+- Checklists, beforeafter photos, customer approval.
+- Escalation for delays, access problems, damage, or extra work.
+- No access to unrelated customers or bookings.
+
+API AND OPERATIONS
+- Version API under apiv1.
+- Validate all input with shared schemas.
+- Document API in OpenAPI.
+- Add healthreadiness endpoints, structured logs, metrics, error tracking, and alerting.
+- Add database backup and restore instructions.
+- Add CI checks and staging deployment instructions.
+- Add integration tests for payment webhooks, booking state transitions, role enforcement, price calculations, time zones, and duplicate requests.
+- Include Buraidah seed data, example services, test customer, staff, and crews. Clearly label all sample data.
+- Include a demo payment adapter that cannot capture real money.
+
+SUCCESS METRICS
+Track booking conversion, quote acceptance, on-time arrival, completion rate, cancellation rate, average job duration, payment success, refund rate, repeat bookings, and support first-response time.
+
+DELIVERABLES
+First produce
+1. Assumptions and product scope.
+2. Architecture diagram in text.
+3. Database ERD in Mermaid.
+4. Booking and payment state diagrams.
+5. API endpoint list.
+6. Threat model and risk register.
+7. Milestone implementation plan.
+8. MVP definition and explicit out-of-scope list.
+
+Then implement in small vertical slices
+customer booking - dispatcher assignment - staff execution - payment - receipt.
+
+At the end of each slice
+- Run tests, lint, and type checks.
+- Show changed files and commands run.
+- List known gaps and decisions requiring owner approval.
+- Do not claim completion unless code and tests support it.
+- Do not generate fake API keys, real customer data, unsupported legal claims, or a production payment integration without credentials and verified provider documentation.

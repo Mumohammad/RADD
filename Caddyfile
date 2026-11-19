@@ -1,0 +1,41 @@
+# Automatic HTTPS. Set API_DOMAIN, ADMIN_DOMAIN and STAFF_DOMAIN in the environment.
+# DNS for all three names must resolve to this host before starting Caddy.
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy api:4000
+	log {
+		output stdout
+		format json
+	}
+}
+
+{$ADMIN_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy admin:3001
+	log {
+		output stdout
+		format json
+	}
+}
+
+{$STAFF_DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy staff:3002
+	log {
+		output stdout
+		format json
+	}
+}

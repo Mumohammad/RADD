@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+**/dist
+**/.next
+**/.turbo
+**/coverage
+.git
+.github
+.env
+.env.*
+!.env.example
+!.env.production.example
+*.log
+mobile/customer_app/build
+mobile/customer_app/.dart_tool

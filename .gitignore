@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+!.env.production.example
+secrets/
+.DS_Store
+*.log
+mobile/customer_app/.dart_tool/
+mobile/customer_app/build/
+mobile/customer_app/.flutter-plugins*
