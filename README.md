@@ -58,7 +58,8 @@ mobile/customer_app      Flutter customer app (unverified here)
 packages/money           Integer halalas and allocation
 packages/contracts       State machines, permissions, Zod schemas
 packages/i18n            Arabic/English text and Riyadh formatting
-db/migrations            Explicit SQL migrations
+db/migrations            Explicit SQL migrations (source of truth)
+supabase                 Supabase link/config and CLI migration mirror
 docs                     Scope, architecture, ERD, states, threats, roadmap, status
 ```
 
